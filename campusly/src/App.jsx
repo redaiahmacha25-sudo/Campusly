@@ -21,40 +21,7 @@ import {
 
 import "./App.css";
 
-const initialStudents = [
-  {
-    id: 1001,
-    name: "Aarav Sharma",
-    email: "aarav@gmail.com",
-    course: "Computer Science",
-    year: "3rd Year",
-    status: "Active"
-  },
-  {
-    id: 1002,
-    name: "Diya Reddy",
-    email: "diya@gmail.com",
-    course: "Information Technology",
-    year: "2nd Year",
-    status: "Active"
-  },
-  {
-    id: 1003,
-    name: "Kabir Mehta",
-    email: "kabir@gmail.com",
-    course: "Data Science",
-    year: "4th Year",
-    status: "Pending"
-  },
-  {
-    id: 1004,
-    name: "Ananya Iyer",
-    email: "ananya@gmail.com",
-    course: "Electronics",
-    year: "1st Year",
-    status: "Active"
-  }
-];
+const initialStudents = [];
 
 const courses = [
   "Computer Science",
