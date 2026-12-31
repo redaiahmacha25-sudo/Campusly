@@ -21,6 +21,9 @@ import {
 
 import "./App.css";
 
+// New storage key: old demo students will not load
+const STUDENTS_STORAGE_KEY = "campusly-students-v2";
+
 const initialStudents = [];
 
 const courses = [
@@ -38,7 +41,9 @@ function App() {
 
   const [students, setStudents] = useState(() => {
     try {
-      const savedStudents = localStorage.getItem("campusly-students");
+      const savedStudents = localStorage.getItem(
+        STUDENTS_STORAGE_KEY
+      );
 
       return savedStudents
         ? JSON.parse(savedStudents)
@@ -55,13 +60,15 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
 
+  // Save student records
   useEffect(() => {
     localStorage.setItem(
-      "campusly-students",
+      STUDENTS_STORAGE_KEY,
       JSON.stringify(students)
     );
   }, [students]);
 
+  // Search students
   const filteredStudents = students.filter((student) =>
     `${student.name} ${student.email} ${student.course} ${student.id}`
       .toLowerCase()
@@ -76,6 +83,7 @@ function App() {
     (student) => student.status === "Pending"
   ).length;
 
+  // Delete student
   function deleteStudent(id) {
     if (window.confirm("Are you sure you want to delete this student?")) {
       setStudents((prev) =>
@@ -84,6 +92,7 @@ function App() {
     }
   }
 
+  // Add or edit student
   function saveStudent(studentData) {
 
     if (editingStudent) {
@@ -113,6 +122,7 @@ function App() {
     setShowForm(false);
   }
 
+  // Export students to CSV
   function exportStudents() {
 
     if (students.length === 0) {
@@ -208,25 +218,26 @@ function App() {
 
   return (
     <div className="app">
-<Sidebar
-  currentPage={currentPage}
-  onNavigate={setCurrentPage}
-  isOpen={mobileMenuOpen}
-  onClose={() => setMobileMenuOpen(false)}
-/>
 
-{mobileMenuOpen && (
-  <div
-    className="sidebar-overlay"
-    onClick={() => setMobileMenuOpen(false)}
-  />
-)}
+      <Sidebar
+        currentPage={currentPage}
+        onNavigate={setCurrentPage}
+        isOpen={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+      />
 
-<main className="main-content">
+      {mobileMenuOpen && (
+        <div
+          className="sidebar-overlay"
+          onClick={() => setMobileMenuOpen(false)}
+        />
+      )}
+
+      <main className="main-content">
 
         <Navbar
-  onMenuClick={() => setMobileMenuOpen(true)}
-/>
+          onMenuClick={() => setMobileMenuOpen(true)}
+        />
 
         {/* PAGE HEADING */}
         <section className="heading">
@@ -261,6 +272,7 @@ function App() {
         {/* DASHBOARD */}
         {currentPage === "Dashboard" && (
           <>
+
             <section className="stats">
 
               <StatCard
@@ -296,6 +308,7 @@ function App() {
             <section className="student-panel">
 
               <div className="panel-heading">
+
                 <div>
                   <h2>All Students</h2>
                   <p>Manage your student records.</p>
@@ -308,9 +321,11 @@ function App() {
                   <Download size={16} />
                   Export
                 </button>
+
               </div>
 
               <div className="search-container">
+
                 <Search size={18} />
 
                 <input
@@ -319,6 +334,7 @@ function App() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
+
               </div>
 
               <StudentTable
@@ -328,6 +344,7 @@ function App() {
               />
 
             </section>
+
           </>
         )}
 
@@ -336,6 +353,7 @@ function App() {
           <section className="student-panel">
 
             <div className="panel-heading">
+
               <div>
                 <h2>Student Records</h2>
                 <p>
@@ -350,9 +368,11 @@ function App() {
                 <Download size={16} />
                 Export
               </button>
+
             </div>
 
             <div className="search-container">
+
               <Search size={18} />
 
               <input
@@ -361,6 +381,7 @@ function App() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
+
             </div>
 
             <StudentTable
@@ -377,17 +398,20 @@ function App() {
           <section className="student-panel">
 
             <div className="panel-heading">
+
               <div>
                 <h2>Available Courses</h2>
                 <p>
                   Total courses offered: {courses.length}
                 </p>
               </div>
+
             </div>
 
             <div className="table-container">
 
               <table>
+
                 <thead>
                   <tr>
                     <th>COURSE ID</th>
@@ -397,7 +421,9 @@ function App() {
                 </thead>
 
                 <tbody>
+
                   {courses.map((course, index) => {
+
                     const enrolledCount = students.filter(
                       (student) => student.course === course
                     ).length;
@@ -409,7 +435,9 @@ function App() {
                         <td>{enrolledCount}</td>
                       </tr>
                     );
+
                   })}
+
                 </tbody>
 
               </table>
