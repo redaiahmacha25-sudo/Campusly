@@ -8,6 +8,7 @@ import StatCard from "./components/StatCard";
 import StudentTable from "./components/StudentTable";
 import Attendance from "./components/Attendance";
 import Reports from "./components/Reports";
+import Login from "./components/login";
 
 import {
   GraduationCap,
@@ -21,8 +22,8 @@ import {
 
 import "./App.css";
 
-// New storage key: old demo students will not load
 const STUDENTS_STORAGE_KEY = "campusly-students-v2";
+const THEME_STORAGE_KEY = "campusly-theme";
 
 const initialStudents = [];
 
@@ -37,8 +38,26 @@ const courses = [
 
 function App() {
 
+  // ADMIN LOGIN
+  const [isLoggedIn, setIsLoggedIn] = useState(
+    () => sessionStorage.getItem("campusly-admin-login") === "true"
+  );
+
   const [currentPage, setCurrentPage] = useState("Dashboard");
 
+  // DARK MODE
+  const [isDarkMode, setIsDarkMode] = useState(
+    () => localStorage.getItem(THEME_STORAGE_KEY) === "dark"
+  );
+
+  useEffect(() => {
+    localStorage.setItem(
+      THEME_STORAGE_KEY,
+      isDarkMode ? "dark" : "light"
+    );
+  }, [isDarkMode]);
+
+  // STUDENT RECORDS
   const [students, setStudents] = useState(() => {
     try {
       const savedStudents = localStorage.getItem(
@@ -60,7 +79,7 @@ function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [search, setSearch] = useState("");
 
-  // Save student records
+  // SAVE STUDENTS
   useEffect(() => {
     localStorage.setItem(
       STUDENTS_STORAGE_KEY,
@@ -68,7 +87,7 @@ function App() {
     );
   }, [students]);
 
-  // Search students
+  // SEARCH STUDENTS
   const filteredStudents = students.filter((student) =>
     `${student.name} ${student.email} ${student.course} ${student.id}`
       .toLowerCase()
@@ -83,48 +102,91 @@ function App() {
     (student) => student.status === "Pending"
   ).length;
 
-  // Delete student
-  function deleteStudent(id) {
-    if (window.confirm("Are you sure you want to delete this student?")) {
-      setStudents((prev) =>
-        prev.filter((student) => student.id !== id)
-      );
-    }
+  // LOGIN
+  function handleLogin() {
+    sessionStorage.setItem("campusly-admin-login", "true");
+    setIsLoggedIn(true);
+  }
+function sendNotification(title, message) {
+  window.dispatchEvent(
+    new CustomEvent("campusly-notification", {
+      detail: {
+        id: Date.now(),
+        title,
+        message,
+        time: "Just now"
+      }
+    })
+  );
+}
+  // LOGOUT
+  function handleLogout() {
+    sessionStorage.removeItem("campusly-admin-login");
+    setIsLoggedIn(false);
+    setCurrentPage("Dashboard");
   }
 
-  // Add or edit student
-  function saveStudent(studentData) {
+  // DELETE STUDENT
+function deleteStudent(id) {
+  if (window.confirm("Are you sure you want to delete this student?")) {
 
-    if (editingStudent) {
-      setStudents((prev) =>
-        prev.map((student) =>
-          student.id === editingStudent.id
-            ? {
-                ...student,
-                ...studentData,
-                id: editingStudent.id
-              }
-            : student
-        )
-      );
+    const student = students.find((item) => item.id === id);
 
-    } else {
-      setStudents((prev) => [
-        {
-          ...studentData,
-          id: studentData.id || Date.now()
-        },
-        ...prev
-      ]);
-    }
+    setStudents((prev) =>
+      prev.filter((item) => item.id !== id)
+    );
 
-    setEditingStudent(null);
-    setShowForm(false);
+    sendNotification(
+      "Student Deleted",
+      `${student?.name || "Student"} record was deleted.`
+    );
+  }
+}
+  // ADD OR EDIT STUDENT
+function saveStudent(studentData) {
+
+  if (editingStudent) {
+
+    setStudents((prev) =>
+      prev.map((student) =>
+        student.id === editingStudent.id
+          ? {
+              ...student,
+              ...studentData,
+              id: editingStudent.id
+            }
+          : student
+      )
+    );
+
+    sendNotification(
+      "Student Updated",
+      `${studentData.name} details updated successfully.`
+    );
+
+  } else {
+
+    setStudents((prev) => [
+      {
+        ...studentData,
+        id: studentData.id || Date.now()
+      },
+      ...prev
+    ]);
+
+    sendNotification(
+      "New Student Added",
+      `${studentData.name} registered successfully.`
+    );
+
   }
 
-  // Export students to CSV
+  setEditingStudent(null);
+  setShowForm(false);
+}
+
+  // EXPORT STUDENTS
   function exportStudents() {
-
     if (students.length === 0) {
       alert("No student records available to export.");
       return;
@@ -178,6 +240,7 @@ function App() {
     URL.revokeObjectURL(url);
   }
 
+  // STUDENT FORM
   function openAddForm() {
     setEditingStudent(null);
     setShowForm(true);
@@ -193,31 +256,41 @@ function App() {
     setEditingStudent(null);
   }
 
+  // PAGE DETAILS
   const pageDetails = {
     Dashboard: {
       title: "Student Overview",
       description: "Manage your students and academic information."
     },
+
     Students: {
       title: "Student Directory",
       description: "View and manage all registered students."
     },
+
     Courses: {
       title: "Academic Courses",
       description: "Explore the courses offered by Campusly."
     },
+
     Attendance: {
       title: "Student Attendance",
       description: "Track daily attendance and manage student records."
     },
+
     Reports: {
       title: "Reports & Analytics",
       description: "Understand your campus performance through data."
     }
   };
 
+  // LOGIN PAGE
+  if (!isLoggedIn) {
+    return <Login onLogin={handleLogin} />;
+  }
+
   return (
-    <div className="app">
+    <div className={`app ${isDarkMode ? "dark-mode" : ""}`}>
 
       <Sidebar
         currentPage={currentPage}
@@ -237,6 +310,9 @@ function App() {
 
         <Navbar
           onMenuClick={() => setMobileMenuOpen(true)}
+          onLogout={handleLogout}
+          isDarkMode={isDarkMode}
+          onToggleTheme={() => setIsDarkMode((prev) => !prev)}
         />
 
         {/* PAGE HEADING */}
@@ -258,6 +334,7 @@ function App() {
 
           {(currentPage === "Dashboard" ||
             currentPage === "Students") && (
+
             <button
               className="add-button"
               onClick={openAddForm}
@@ -265,6 +342,7 @@ function App() {
               <UserPlus size={18} />
               Add Student
             </button>
+
           )}
 
         </section>
@@ -272,7 +350,6 @@ function App() {
         {/* DASHBOARD */}
         {currentPage === "Dashboard" && (
           <>
-
             <section className="stats">
 
               <StatCard
@@ -325,7 +402,6 @@ function App() {
               </div>
 
               <div className="search-container">
-
                 <Search size={18} />
 
                 <input
@@ -334,7 +410,6 @@ function App() {
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
                 />
-
               </div>
 
               <StudentTable
@@ -344,7 +419,6 @@ function App() {
               />
 
             </section>
-
           </>
         )}
 
@@ -372,7 +446,6 @@ function App() {
             </div>
 
             <div className="search-container">
-
               <Search size={18} />
 
               <input
@@ -381,7 +454,6 @@ function App() {
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
               />
-
             </div>
 
             <StudentTable
@@ -398,18 +470,15 @@ function App() {
           <section className="student-panel">
 
             <div className="panel-heading">
-
               <div>
                 <h2>Available Courses</h2>
                 <p>
                   Total courses offered: {courses.length}
                 </p>
               </div>
-
             </div>
 
             <div className="table-container">
-
               <table>
 
                 <thead>
@@ -421,9 +490,7 @@ function App() {
                 </thead>
 
                 <tbody>
-
                   {courses.map((course, index) => {
-
                     const enrolledCount = students.filter(
                       (student) => student.course === course
                     ).length;
@@ -435,13 +502,10 @@ function App() {
                         <td>{enrolledCount}</td>
                       </tr>
                     );
-
                   })}
-
                 </tbody>
 
               </table>
-
             </div>
 
           </section>
@@ -452,7 +516,7 @@ function App() {
           <Attendance students={students} />
         )}
 
-        {/* REPORTS & ANALYTICS */}
+        {/* REPORTS */}
         {currentPage === "Reports" && (
           <Reports
             students={students}
