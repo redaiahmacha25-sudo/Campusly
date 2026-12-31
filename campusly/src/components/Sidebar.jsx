@@ -1,4 +1,6 @@
 
+import { useState } from "react";
+
 import {
   GraduationCap,
   LayoutDashboard,
@@ -6,10 +8,17 @@ import {
   BookOpen,
   CalendarDays,
   BarChart3,
-  X
+  X,
+  ChevronUp,
+  UserCircle,
+  ShieldCheck,
+  Settings,
+  Mail
 } from "lucide-react";
 
 function Sidebar({ currentPage, onNavigate, isOpen, onClose }) {
+
+  const [showAdminProfile, setShowAdminProfile] = useState(false);
 
   const menuItems = [
     { name: "Dashboard", icon: LayoutDashboard },
@@ -22,6 +31,10 @@ function Sidebar({ currentPage, onNavigate, isOpen, onClose }) {
   function handleNavigate(page) {
     onNavigate(page);
     onClose();
+  }
+
+  function toggleAdminProfile() {
+    setShowAdminProfile((prev) => !prev);
   }
 
   return (
@@ -70,13 +83,77 @@ function Sidebar({ currentPage, onNavigate, isOpen, onClose }) {
         );
       })}
 
-      <div className="sidebar-profile">
-        <div className="profile-avatar">VC</div>
+      {/* ADMIN PROFILE */}
+      <div className="sidebar-profile-section">
 
-        <div>
-          <strong>Venkateswara</strong>
-          <small>Administrator</small>
-        </div>
+        <button
+          className="sidebar-profile"
+          onClick={toggleAdminProfile}
+          aria-expanded={showAdminProfile}
+        >
+          <div className="profile-avatar">VC</div>
+
+          <div className="sidebar-profile-info">
+            <strong>Venkateswara</strong>
+            <small>Administrator</small>
+          </div>
+
+          <ChevronUp
+            size={17}
+            className={`sidebar-profile-arrow ${
+              showAdminProfile ? "profile-arrow-open" : ""
+            }`}
+          />
+        </button>
+
+        {showAdminProfile && (
+          <div className="sidebar-admin-card">
+
+            <div className="sidebar-admin-card-header">
+              <div className="profile-large-avatar">VC</div>
+
+              <div>
+                <h3>Venkateswara</h3>
+                <p>Campusly Admin</p>
+              </div>
+            </div>
+
+            <div className="sidebar-admin-details">
+
+              <div className="sidebar-admin-detail">
+                <UserCircle size={17} />
+                <div>
+                  <small>Account</small>
+                  <strong>Admin</strong>
+                </div>
+              </div>
+
+              <div className="sidebar-admin-detail">
+                <ShieldCheck size={17} />
+                <div>
+                  <small>Role</small>
+                  <strong>Administrator</strong>
+                </div>
+              </div>
+
+              <div className="sidebar-admin-detail">
+                <Settings size={17} />
+                <div>
+                  <small>Workspace</small>
+                  <strong>Campusly Management</strong>
+                </div>
+              </div>
+
+            </div>
+
+            <div className="sidebar-admin-status">
+              <span></span>
+              Admin Account Active
+            </div>
+
+          </div>
+        )}
+
       </div>
 
     </aside>

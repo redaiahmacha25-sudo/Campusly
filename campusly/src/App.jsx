@@ -8,16 +8,15 @@ import StatCard from "./components/StatCard";
 import StudentTable from "./components/StudentTable";
 import Attendance from "./components/Attendance";
 import Reports from "./components/Reports";
-import Login from "./components/Login";
 
 import {
   GraduationCap,
   Users,
-  UserPlus,
   Search,
   BookOpen,
   CalendarDays,
-  Download
+  Download,
+  UserPlus
 } from "lucide-react";
 
 import "./App.css";
@@ -37,11 +36,6 @@ const courses = [
 ];
 
 function App() {
-
-  // ADMIN LOGIN
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    () => sessionStorage.getItem("campusly-admin-login") === "true"
-  );
 
   const [currentPage, setCurrentPage] = useState("Dashboard");
 
@@ -87,7 +81,21 @@ function App() {
     );
   }, [students]);
 
-  // SEARCH STUDENTS
+  // NOTIFICATIONS
+  function sendNotification(title, message) {
+    window.dispatchEvent(
+      new CustomEvent("campusly-notification", {
+        detail: {
+          id: Date.now(),
+          title,
+          message,
+          time: "Just now"
+        }
+      })
+    );
+  }
+
+  // FILTER STUDENTS
   const filteredStudents = students.filter((student) =>
     `${student.name} ${student.email} ${student.course} ${student.id}`
       .toLowerCase()
@@ -102,88 +110,68 @@ function App() {
     (student) => student.status === "Pending"
   ).length;
 
-  // LOGIN
-  function handleLogin() {
-    sessionStorage.setItem("campusly-admin-login", "true");
-    setIsLoggedIn(true);
-  }
-function sendNotification(title, message) {
-  window.dispatchEvent(
-    new CustomEvent("campusly-notification", {
-      detail: {
-        id: Date.now(),
-        title,
-        message,
-        time: "Just now"
-      }
-    })
-  );
-}
-  // LOGOUT
-  function handleLogout() {
-    sessionStorage.removeItem("campusly-admin-login");
-    setIsLoggedIn(false);
-    setCurrentPage("Dashboard");
-  }
-
   // DELETE STUDENT
-function deleteStudent(id) {
-  if (window.confirm("Are you sure you want to delete this student?")) {
-
-    const student = students.find((item) => item.id === id);
-
-    setStudents((prev) =>
-      prev.filter((item) => item.id !== id)
-    );
-
-    sendNotification(
-      "Student Deleted",
-      `${student?.name || "Student"} record was deleted.`
-    );
-  }
-}
-  // ADD OR EDIT STUDENT
-function saveStudent(studentData) {
-
-  if (editingStudent) {
-
-    setStudents((prev) =>
-      prev.map((student) =>
-        student.id === editingStudent.id
-          ? {
-              ...student,
-              ...studentData,
-              id: editingStudent.id
-            }
-          : student
+  function deleteStudent(id) {
+    if (
+      window.confirm(
+        "Are you sure you want to delete this student?"
       )
-    );
+    ) {
+      const student = students.find(
+        (item) => item.id === id
+      );
 
-    sendNotification(
-      "Student Updated",
-      `${studentData.name} details updated successfully.`
-    );
+      setStudents((prev) =>
+        prev.filter((item) => item.id !== id)
+      );
 
-  } else {
-
-    setStudents((prev) => [
-      {
-        ...studentData,
-        id: studentData.id || Date.now()
-      },
-      ...prev
-    ]);
-
-    sendNotification(
-      "New Student Added",
-      `${studentData.name} registered successfully.`
-    );
-
+      sendNotification(
+        "Student Deleted",
+        `${student?.name || "Student"} record was deleted.`
+      );
+    }
   }
 
-  setEditingStudent(null);
-  setShowForm(false);
-}
+  // ADD OR EDIT STUDENT
+  function saveStudent(studentData) {
+    if (editingStudent) {
+
+      setStudents((prev) =>
+        prev.map((student) =>
+          student.id === editingStudent.id
+            ? {
+                ...student,
+                ...studentData,
+                id: editingStudent.id
+              }
+            : student
+        )
+      );
+
+      sendNotification(
+        "Student Updated",
+        `${studentData.name} details updated successfully.`
+      );
+
+    } else {
+
+      setStudents((prev) => [
+        {
+          ...studentData,
+          id: studentData.id || Date.now()
+        },
+        ...prev
+      ]);
+
+      sendNotification(
+        "New Student Added",
+        `${studentData.name} registered successfully.`
+      );
+    }
+
+    setEditingStudent(null);
+    setShowForm(false);
+  }
 
   // EXPORT STUDENTS
   function exportStudents() {
@@ -260,38 +248,39 @@ function saveStudent(studentData) {
   const pageDetails = {
     Dashboard: {
       title: "Student Overview",
-      description: "Manage your students and academic information."
+      description:
+        "Manage your students and academic information."
     },
 
     Students: {
       title: "Student Directory",
-      description: "View and manage all registered students."
+      description:
+        "View and manage all registered students."
     },
 
     Courses: {
       title: "Academic Courses",
-      description: "Explore the courses offered by Campusly."
+      description:
+        "Explore the courses offered by Campusly."
     },
 
     Attendance: {
       title: "Student Attendance",
-      description: "Track daily attendance and manage student records."
+      description:
+        "Track daily attendance and manage student records."
     },
 
     Reports: {
       title: "Reports & Analytics",
-      description: "Understand your campus performance through data."
+      description:
+        "Understand your campus performance through data."
     }
   };
-
-  // LOGIN PAGE
-  if (!isLoggedIn) {
-    return <Login onLogin={handleLogin} />;
-  }
 
   return (
     <div className={`app ${isDarkMode ? "dark-mode" : ""}`}>
 
+      {/* SIDEBAR */}
       <Sidebar
         currentPage={currentPage}
         onNavigate={setCurrentPage}
@@ -308,11 +297,13 @@ function saveStudent(studentData) {
 
       <main className="main-content">
 
+        {/* NAVBAR */}
         <Navbar
           onMenuClick={() => setMobileMenuOpen(true)}
-          onLogout={handleLogout}
           isDarkMode={isDarkMode}
-          onToggleTheme={() => setIsDarkMode((prev) => !prev)}
+          onToggleTheme={() =>
+            setIsDarkMode((prev) => !prev)
+          }
         />
 
         {/* PAGE HEADING */}
@@ -324,7 +315,8 @@ function saveStudent(studentData) {
             </p>
 
             <h1>
-              {pageDetails[currentPage].title}<span>.</span>
+              {pageDetails[currentPage].title}
+              <span>.</span>
             </h1>
 
             <p>
@@ -350,6 +342,7 @@ function saveStudent(studentData) {
         {/* DASHBOARD */}
         {currentPage === "Dashboard" && (
           <>
+
             <section className="stats">
 
               <StatCard
@@ -402,14 +395,18 @@ function saveStudent(studentData) {
               </div>
 
               <div className="search-container">
+
                 <Search size={18} />
 
                 <input
                   type="text"
                   placeholder="Search students by name, email or ID..."
                   value={search}
-                  onChange={(e) => setSearch(e.target.value)}
+                  onChange={(e) =>
+                    setSearch(e.target.value)
+                  }
                 />
+
               </div>
 
               <StudentTable
@@ -419,6 +416,7 @@ function saveStudent(studentData) {
               />
 
             </section>
+
           </>
         )}
 
@@ -446,14 +444,18 @@ function saveStudent(studentData) {
             </div>
 
             <div className="search-container">
+
               <Search size={18} />
 
               <input
                 type="text"
                 placeholder="Search students by name, email or ID..."
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e) =>
+                  setSearch(e.target.value)
+                }
               />
+
             </div>
 
             <StudentTable
@@ -479,6 +481,7 @@ function saveStudent(studentData) {
             </div>
 
             <div className="table-container">
+
               <table>
 
                 <thead>
@@ -490,9 +493,12 @@ function saveStudent(studentData) {
                 </thead>
 
                 <tbody>
+
                   {courses.map((course, index) => {
+
                     const enrolledCount = students.filter(
-                      (student) => student.course === course
+                      (student) =>
+                        student.course === course
                     ).length;
 
                     return (
@@ -502,10 +508,13 @@ function saveStudent(studentData) {
                         <td>{enrolledCount}</td>
                       </tr>
                     );
+
                   })}
+
                 </tbody>
 
               </table>
+
             </div>
 
           </section>
@@ -524,6 +533,7 @@ function saveStudent(studentData) {
           />
         )}
 
+        {/* FOOTER */}
         <footer>
           © 2026 Campusly | CODOMAX INTERNSHIP
         </footer>

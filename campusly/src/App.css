@@ -2594,3 +2594,209 @@ footer {
     gap: 3px;
   }
 }
+
+/* SIDEBAR ADMIN PROFILE */
+
+.sidebar-profile-section {
+  position: relative;
+  margin-top: auto;
+  padding-top: 15px;
+}
+
+.sidebar-profile {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  text-align: left;
+  color: inherit;
+}
+
+.sidebar-profile:hover {
+  background: rgba(124, 58, 237, 0.08);
+}
+
+.sidebar-profile-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+
+.sidebar-profile-info strong {
+  font-size: 13px;
+}
+
+.sidebar-profile-info small {
+  font-size: 11px;
+  color: #94a3b8;
+}
+
+.sidebar-profile-arrow {
+  transition: transform 0.2s ease;
+}
+
+.profile-arrow-open {
+  transform: rotate(180deg);
+}
+
+.sidebar-admin-card {
+  margin-bottom: 12px;
+  padding: 14px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 13px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.10);
+  animation: adminCardAppear 0.2s ease;
+}
+
+@keyframes adminCardAppear {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.sidebar-admin-card-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-bottom: 13px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.sidebar-admin-card-header h3 {
+  font-size: 13px;
+  margin: 0 0 4px;
+  color: #1e293b;
+}
+
+.sidebar-admin-card-header p {
+  font-size: 11px;
+  margin: 0;
+  color: #8b5cf6;
+}
+
+.sidebar-admin-details {
+  padding: 8px 0;
+}
+
+.sidebar-admin-detail {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 2px;
+  color: #7c3aed;
+}
+
+.sidebar-admin-detail div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.sidebar-admin-detail small {
+  font-size: 10px;
+  color: #94a3b8;
+}
+
+.sidebar-admin-detail strong {
+  font-size: 11px;
+  color: #334155;
+}
+
+.sidebar-admin-status {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding-top: 10px;
+  border-top: 1px solid #e5e7eb;
+  font-size: 10px;
+  color: #16a34a;
+}
+
+.sidebar-admin-status span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+}
+
+/* DARK MODE */
+
+.dark-mode .sidebar-profile {
+  border-color: #374151;
+}
+
+.dark-mode .sidebar-admin-card {
+  background: #1f2937;
+  border-color: #374151;
+}
+
+.dark-mode .sidebar-admin-card-header {
+  border-color: #374151;
+}
+
+.dark-mode .sidebar-admin-card-header h3,
+.dark-mode .sidebar-admin-detail strong {
+  color: #f9fafb;
+}
+
+.dark-mode .sidebar-admin-detail small {
+  color: #9ca3af;
+}
+
+.dark-mode .sidebar-admin-status {
+  border-color: #374151;
+}
+
+/* KEEP ADMIN PROFILE AT SIDEBAR BOTTOM */
+.sidebar {
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+  z-index: 1100;
+}
+
+.sidebar-profile-section {
+  position: relative;
+  margin-top: auto;
+  flex-shrink: 0;
+  padding-top: 18px;
+  z-index: 1101;
+}
+
+/* PROFILE BUTTON */
+.sidebar-profile {
+  width: 100%;
+  flex-shrink: 0;
+}
+
+/* SHOW PROFILE CARD TOWARDS MAIN PAGE */
+.sidebar-admin-card {
+  position: absolute;
+  left: calc(100% + 12px);
+  bottom: 0;
+  width: 280px;
+  z-index: 1200;
+  animation: adminCardAppear 0.2s ease;
+}
+
+/* MOBILE POSITION */
+@media (max-width: 768px) {
+  .sidebar-admin-card {
+    left: 0;
+    bottom: calc(100% + 10px);
+    width: min(280px, calc(100vw - 40px));
+  }
+}
+

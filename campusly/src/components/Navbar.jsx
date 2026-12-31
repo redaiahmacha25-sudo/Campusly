@@ -4,7 +4,6 @@ import { useState, useEffect } from "react";
 import {
   Bell,
   Menu,
-  LogOut,
   UserPlus,
   CalendarCheck,
   Info,
@@ -22,7 +21,6 @@ import {
 
 function Navbar({
   onMenuClick,
-  onLogout,
   isDarkMode,
   onToggleTheme
 }) {
@@ -64,12 +62,14 @@ function Navbar({
 
       const newNotification = {
         ...event.detail,
+
         icon:
           event.detail.title === "Student Updated"
             ? Pencil
             : event.detail.title === "Student Deleted"
             ? Trash2
             : UserPlus,
+
         read: false
       };
 
@@ -94,10 +94,12 @@ function Navbar({
 
   }, []);
 
+  // UNREAD COUNT
   const unreadCount = notifications.filter(
     (notification) => !notification.read
   ).length;
 
+  // MARK ALL AS READ
   function markAllAsRead() {
     setNotifications((prev) =>
       prev.map((notification) => ({
@@ -107,21 +109,24 @@ function Navbar({
     );
   }
 
+  // CLEAR NOTIFICATIONS
   function clearAllNotifications() {
     setNotifications([]);
   }
 
+  // TOGGLE PROFILE
   function toggleProfile() {
     setShowProfile((prev) => !prev);
     setShowNotifications(false);
   }
 
+  // TOGGLE NOTIFICATIONS
   function toggleNotifications() {
     setShowNotifications((prev) => !prev);
     setShowProfile(false);
   }
 
-  // Mark individual notification as read
+  // MARK INDIVIDUAL AS READ
   function markAsRead(id) {
     setNotifications((prev) =>
       prev.map((notification) =>
@@ -158,10 +163,17 @@ function Navbar({
         <button
           className="theme-toggle-button"
           onClick={onToggleTheme}
-          title={isDarkMode ? "Switch to Light Mode" : "Switch to Dark Mode"}
+          title={
+            isDarkMode
+              ? "Switch to Light Mode"
+              : "Switch to Dark Mode"
+          }
           aria-label="Toggle theme"
         >
-          {isDarkMode ? <Sun size={20} /> : <Moon size={20} />}
+          {isDarkMode
+            ? <Sun size={20} />
+            : <Moon size={20} />
+          }
         </button>
 
         {/* NOTIFICATIONS */}
@@ -179,6 +191,7 @@ function Navbar({
                 {unreadCount}
               </span>
             )}
+
           </button>
 
           {showNotifications && (
@@ -196,7 +209,9 @@ function Navbar({
 
                 <button
                   className="notification-close"
-                  onClick={() => setShowNotifications(false)}
+                  onClick={() =>
+                    setShowNotifications(false)
+                  }
                 >
                   <X size={18} />
                 </button>
@@ -238,7 +253,9 @@ function Navbar({
                         className={`notification-item ${
                           !notification.read ? "unread" : ""
                         }`}
-                        onClick={() => markAsRead(notification.id)}
+                        onClick={() =>
+                          markAsRead(notification.id)
+                        }
                         style={{ cursor: "pointer" }}
                       >
 
@@ -328,29 +345,11 @@ function Navbar({
 
               </div>
 
-              <button
-                className="profile-logout-button"
-                onClick={onLogout}
-              >
-                <LogOut size={17} />
-                Logout
-              </button>
-
             </div>
 
           )}
 
         </div>
-
-        {/* LOGOUT */}
-        <button
-          className="logout-button"
-          onClick={onLogout}
-          title="Logout"
-        >
-          <LogOut size={17} />
-          <span>Logout</span>
-        </button>
 
       </div>
 
