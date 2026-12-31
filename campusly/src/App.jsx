@@ -8,7 +8,7 @@ import StatCard from "./components/StatCard";
 import StudentTable from "./components/StudentTable";
 import Attendance from "./components/Attendance";
 import Reports from "./components/Reports";
-import Login from "./components/login";
+import Login from "./components/Login";
 
 import {
   GraduationCap,
